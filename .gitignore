@@ -1,0 +1,15 @@
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Large video and model files
+traffic.mp4
+output_traffic.mp4
+yolov8n.pt
+
+# Generated runtime logs
+output_traffic_signal_log.json
+output_traffic_traffic_summary.json
