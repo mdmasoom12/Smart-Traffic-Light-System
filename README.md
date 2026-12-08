@@ -1,18 +1,18 @@
 # 🚦 Smart Traffic Light Management System
 
-An AI-powered traffic monitoring and adaptive signal management prototype built using **Python, YOLOv8, ByteTrack, and OpenCV**.
+An AI-powered traffic monitoring and adaptive signal management system built using **Python, YOLOv8, ByteTrack, and OpenCV**.
 
-The system detects and tracks vehicles, analyzes lane-wise traffic demand, and demonstrates adaptive green signal timing. It also generates traffic analytics, graphs, and CSV reports.
+This project detects and tracks vehicles, analyzes lane-wise traffic demand, and demonstrates adaptive green signal timing. It also generates traffic analytics, visual graphs, and CSV reports.
 
 ## ✨ Key Features
 
 - **Vehicle Detection:** Detects cars, motorcycles, buses, and trucks using YOLOv8.
 - **Vehicle Tracking:** Uses ByteTrack to track vehicles across video frames.
-- **Unique Vehicle Counting:** Counts tracked vehicles without repeatedly counting the same tracking ID.
-- **Lane-wise Analysis:** Divides the video frame into configurable lanes and calculates vehicle statistics.
-- **Adaptive Traffic Signals:** Adjusts green signal duration according to estimated traffic demand.
-- **Real-time Visualization:** Displays vehicle detection boxes, tracking IDs, lane boundaries, and signal states.
-- **Traffic Analytics:** Generates graphs and CSV reports for traffic analysis.
+- **Unique Vehicle Counting:** Counts unique tracked vehicles using tracking IDs.
+- **Lane-wise Analysis:** Divides the video frame into configurable lanes.
+- **Adaptive Traffic Signals:** Adjusts green signal duration based on estimated traffic demand.
+- **Visual Monitoring:** Displays detection boxes, tracking IDs, lane boundaries, and signal states.
+- **Traffic Analytics:** Generates graphs and CSV reports.
 - **Data Export:** Saves processed videos, JSON logs, and traffic summaries.
 
 ## 🛠️ Technologies Used
@@ -21,10 +21,10 @@ The system detects and tracks vehicles, analyzes lane-wise traffic demand, and d
 |---|---|
 | Python | Core programming |
 | YOLOv8 | Vehicle detection |
-| ByteTrack | Object tracking |
+| ByteTrack | Vehicle tracking |
 | OpenCV | Video processing |
 | NumPy | Numerical operations |
-| Matplotlib | Graph generation |
+| Matplotlib | Data visualization |
 | CSV & JSON | Data storage and reporting |
 
 ## 📁 Project Structure
@@ -61,7 +61,7 @@ Smart-Traffic-Light-System/
 git clone https://github.com/mdmasoom12/Smart-Traffic-Light-System.git
 ```
 
-### 2. Open the project folder
+### 2. Navigate to the project folder
 
 ```bash
 cd Smart-Traffic-Light-System
@@ -89,7 +89,7 @@ pip install lap
 
 ## ▶️ How to Run
 
-Before running, place your input traffic video and YOLOv8 model weights (`yolov8n.pt`) in the project folder.
+Place your input traffic video (`traffic.mp4`) and YOLOv8 model weights (`yolov8n.pt`) in the project folder.
 
 ### Run vehicle detection and tracking
 
@@ -103,9 +103,9 @@ python traffic_system.py traffic.mp4
 python traffic_system.py traffic.mp4 --no-show
 ```
 
-### Run traffic analytics
+### Generate traffic analytics
 
-After the traffic processing is complete, run:
+After processing the video, run:
 
 ```bash
 python traffic_analysis.py
@@ -113,33 +113,34 @@ python traffic_analysis.py
 
 ## 📊 Analytics and Reports
 
-The analytics module generates four graphs:
+The project generates the following traffic analytics graphs.
 
-### 1. Lane-wise Traffic Density
-
-Shows the number of unique tracked vehicles detected in each lane.
+### 1. Lane-wise Traffic Analysis
 
 ![Lane Traffic Density](traffic_reports/lane_traffic_density.png)
 
-### 2. Green Signal Timing
+Shows the number of unique tracked vehicles detected in each lane.
 
-Displays the average logged green signal duration for each lane.
+### 2. Green Signal Timing
 
 ![Green Signal Timing](traffic_reports/green_signal_timing.png)
 
-### 3. Signal Cycle Analysis
+Displays the average logged green signal duration for each lane.
 
-Shows the number of recorded signal cycles per lane.
+### 3. Signal Cycle Analysis
 
 ![Signal Cycle Analysis](traffic_reports/signal_cycle_analysis.png)
 
-### 4. Traffic Density vs Green Signal Time
+Shows the number of recorded signal cycles per lane.
 
-Visualizes the relationship between the vehicle-count indicator and average logged green signal duration.
+### 4. Traffic Density vs Green Signal Time
 
 ![Density vs Green Time](traffic_reports/density_vs_green_time.png)
 
-**Generated reports:**
+Visualizes the relationship between vehicle-count indicators and average logged green signal duration.
+
+### Generated Reports
+
 - `traffic_analysis.csv`
 - `lane_traffic_density.png`
 - `green_signal_timing.png`
@@ -160,13 +161,13 @@ One sample run processed 377 video frames and reported:
 | Lane 3 Vehicles | 2 |
 | Lane 4 Vehicles | 0 |
 
-*Results depend on the input video, detection settings, and tracking performance.*
+*Results may vary depending on the input video and detection settings.*
 
-## 🧠 Adaptive Signal Logic
+## 🧠 Adaptive Traffic Signal Logic
 
-The system estimates traffic demand using a rolling history of vehicle detections and calculates green signal duration within configured limits.
+The system estimates traffic demand using vehicle detection history and calculates green signal duration within configured limits.
 
-Default parameters:
+### Default Parameters
 
 | Parameter | Value |
 |---|---:|
@@ -176,7 +177,7 @@ Default parameters:
 | Yellow Signal Duration | 3 seconds |
 | Traffic History Window | 30 frames |
 
-These values are configurable in `traffic_system.py`.
+These parameters can be configured in `traffic_system.py`.
 
 ## 🧪 Run Tests
 
@@ -186,18 +187,18 @@ python -m unittest discover -s tests -v
 
 ## 🚀 Future Improvements
 
-- Road-specific lane detection and region-of-interest mapping.
+- Road-specific lane detection and region mapping.
 - Improved traffic density estimation.
 - Pedestrian crossing detection.
 - Emergency vehicle priority.
 - Web-based traffic monitoring dashboard.
-- Testing with larger and more diverse traffic datasets.
+- Testing with larger traffic datasets.
 
 ## ⚠️ Limitations
 
-This project is an educational computer-vision prototype and is not certified for controlling real-world traffic signals.
+This is an educational computer-vision prototype and is not certified for controlling real-world traffic signals.
 
-The current lane assignment divides video frames into equal vertical regions. Real-world deployment would require road-specific calibration, pedestrian and emergency handling, fail-safe hardware, and approval from relevant authorities.
+The current lane assignment uses equal vertical video regions. Real-world deployment would require road-specific calibration, pedestrian and emergency handling, fail-safe hardware, and approval from relevant authorities.
 
 ## 👨‍💻 Author
 
