@@ -1,147 +1,210 @@
-# Smart Traffic Light Management System
+# 🚦 Smart Traffic Light Management System
 
-An AI-assisted traffic monitoring prototype built with **Python, YOLOv8 and OpenCV**. It detects vehicles in a traffic video, groups detections into configurable vertical lanes, estimates lane demand, and demonstrates adaptive green-signal timing.
+An AI-powered traffic monitoring and adaptive signal management prototype built using **Python, YOLOv8, ByteTrack, and OpenCV**.
 
-> **Important:** This is an educational/computer-vision prototype. It is not certified for controlling real traffic signals. Real-world deployment requires road-specific calibration, vehicle tracking, pedestrian/emergency handling, fail-safe hardware, and approval from relevant authorities.
+The system detects and tracks vehicles, analyzes lane-wise traffic demand, and demonstrates adaptive green signal timing. It also generates traffic analytics, graphs, and CSV reports.
 
-## Features
+## ✨ Key Features
 
-- **Vehicle detection:** YOLOv8 detects cars, motorcycles, buses and trucks.
-- **Lane-wise counting:** Assigns each detected vehicle to one of the configured vertical regions.
-- **Adaptive timing:** Estimates demand from a rolling history and adjusts green duration within configurable minimum/maximum limits.
-- **Visual monitoring:** Draws detection boxes, lane boundaries, signal states, counts and processing FPS.
-- **Exports:** Saves an annotated MP4 and a JSON log of signal-phase changes.
-- **Configurable inference:** Supports custom model weights, confidence threshold, IoU threshold and lane count.
-- **Repeatable video simulation:** Signal timing follows the input video's timeline rather than how quickly the computer processes frames.
+- **Vehicle Detection:** Detects cars, motorcycles, buses, and trucks using YOLOv8.
+- **Vehicle Tracking:** Uses ByteTrack to track vehicles across video frames.
+- **Unique Vehicle Counting:** Counts tracked vehicles without repeatedly counting the same tracking ID.
+- **Lane-wise Analysis:** Divides the video frame into configurable lanes and calculates vehicle statistics.
+- **Adaptive Traffic Signals:** Adjusts green signal duration according to estimated traffic demand.
+- **Real-time Visualization:** Displays vehicle detection boxes, tracking IDs, lane boundaries, and signal states.
+- **Traffic Analytics:** Generates graphs and CSV reports for traffic analysis.
+- **Data Export:** Saves processed videos, JSON logs, and traffic summaries.
 
-## Project structure
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming |
+| YOLOv8 | Vehicle detection |
+| ByteTrack | Object tracking |
+| OpenCV | Video processing |
+| NumPy | Numerical operations |
+| Matplotlib | Graph generation |
+| CSV & JSON | Data storage and reporting |
+
+## 📁 Project Structure
 
 ```text
-Smart-Traffic-Light-System-main/
-├── traffic_system.py                 # Main detection and signal-control pipeline
-├── yolov8n.pt                        # YOLOv8 nano model weights
-├── traffic.mp4                       # Included sample input video
-├── output_traffic.mp4                # Included sample annotated output
-├── output_traffic_signal_log.json    # Included sample signal log
-├── requirements.txt                  # Python dependencies
-├── README.md                          # Setup and usage guide
-├── PROJECT_REPORT.md                  # Detailed academic project report
-├── PRESENTATION_OUTLINE.md            # Suggested B.Tech presentation structure
-├── tests/                              # Unit tests
-└── LICENSE
+Smart-Traffic-Light-System/
+│
+├── traffic_system.py
+├── traffic_analysis.py
+├── requirements.txt
+├── README.md
+├── LICENSE
+├── PROJECT_REPORT.md
+├── PRESENTATION_OUTLINE.md
+│
+├── tests/
+│   └── test_traffic_system.py
+│
+├── traffic_reports/
+│   ├── lane_traffic_density.png
+│   ├── green_signal_timing.png
+│   ├── signal_cycle_analysis.png
+│   ├── density_vs_green_time.png
+│   └── traffic_analysis.csv
+│
+└── traffic_comparison.png
 ```
 
-## Setup (Windows / VS Code)
+## ⚙️ Installation and Setup
 
-Use Python 3.10 or newer.
+### 1. Clone the repository
 
-1. Extract the ZIP and open the extracted project folder in VS Code.
-2. Open the VS Code terminal (`Terminal` → `New Terminal`).
-3. Create and activate a virtual environment:
+```bash
+git clone https://github.com/mdmasoom12/Smart-Traffic-Light-System.git
+```
 
-   ```powershell
-   py -3.10 -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
+### 2. Open the project folder
 
-   If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate again.
+```bash
+cd Smart-Traffic-Light-System
+```
 
-4. Install dependencies:
+### 3. Create a virtual environment
 
-   ```powershell
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
+```bash
+python -m venv .venv
+```
 
-## Run the project
-
-Use the included sample video:
+### 4. Activate the environment (Windows PowerShell)
 
 ```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+### 5. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+pip install lap
+```
+
+## ▶️ How to Run
+
+Before running, place your input traffic video and YOLOv8 model weights (`yolov8n.pt`) in the project folder.
+
+### Run vehicle detection and tracking
+
+```bash
 python traffic_system.py traffic.mp4
 ```
 
-The program opens a preview window. Press **Q** to stop early. When processing finishes, the annotated video and signal log are written to the project directory.
+### Run without the preview window
 
-For a headless run (no preview window):
-
-```powershell
+```bash
 python traffic_system.py traffic.mp4 --no-show
 ```
 
-### Optional settings
+### Run traffic analytics
 
-```powershell
-python traffic_system.py traffic.mp4 --output results/demo.mp4 --weights yolov8n.pt --confidence 0.35 --iou 0.45 --lanes 4 --no-show
+After the traffic processing is complete, run:
+
+```bash
+python traffic_analysis.py
 ```
 
-| Argument | Default | Description |
-|---|---:|---|
-| `video` | Required | Input video path |
-| `--output` | `output_traffic.mp4` | Annotated output video path |
-| `--weights` | `yolov8n.pt` | YOLO model weights path |
-| `--confidence` | `0.35` | Detection confidence threshold (0–1) |
-| `--iou` | `0.45` | Non-maximum suppression IoU threshold (0–1) |
-| `--lanes` | `4` | Number of vertical lane regions |
-| `--no-show` | Off | Disable preview window |
-| `--no-log` | Off | Disable JSON signal log export |
+## 📊 Analytics and Reports
 
-## Adaptive signal logic
+The analytics module generates four graphs:
 
-The controller calculates green duration from the smoothed detection count for the next lane:
+### 1. Lane-wise Traffic Density
 
-```text
-green_time = clamp(BASE_GREEN + smoothed_vehicle_count / VEHICLES_PER_EXTRA_SECOND,
-                   MIN_GREEN, MAX_GREEN)
-```
+Shows the number of unique tracked vehicles detected in each lane.
 
-Current defaults in `traffic_system.py`:
+![Lane Traffic Density](traffic_reports/lane_traffic_density.png)
 
-| Parameter | Default | Meaning |
-|---|---:|---|
-| `MIN_GREEN` | 10 seconds | Minimum green duration |
-| `MAX_GREEN` | 60 seconds | Maximum green duration |
-| `BASE_GREEN` | 20 seconds | Base green duration |
-| `VEHICLES_PER_EXTRA_SECOND` | 2 | Detections needed for one additional second |
-| `YELLOW_DURATION` | 3 seconds | Yellow transition duration |
-| History window | 30 frames | Frames used to smooth lane demand |
+### 2. Green Signal Timing
 
-The timing values are prototype parameters and should be calibrated for a real intersection. The current lane assignment is based on the horizontal centre of each detection and divides the image into equal-width vertical regions; it does not understand actual road geometry or vehicle direction.
+Displays the average logged green signal duration for each lane.
 
-## Output files
+![Green Signal Timing](traffic_reports/green_signal_timing.png)
 
-- `output_traffic.mp4` — annotated video.
-- `output_traffic_signal_log.json` — JSON records containing the lane receiving green, calculated green duration, smoothed detection count and video-timeline timestamp.
+### 3. Signal Cycle Analysis
 
-**Counting note:** The total shown is the sum of detections across processed frames. It is not a count of unique vehicles because this version does not include object tracking or de-duplication.
+Shows the number of recorded signal cycles per lane.
 
-## Troubleshooting
+![Signal Cycle Analysis](traffic_reports/signal_cycle_analysis.png)
 
-- **`No module named ultralytics` / `cv2`:** Activate `.venv` and run `pip install -r requirements.txt`.
-- **Cannot open video:** Check the input path and confirm the video file is supported by your OpenCV installation.
-- **Cannot create output video:** Ensure the output folder is writable and the output path ends in `.mp4`.
-- **Model weights not found:** Keep `yolov8n.pt` in the project folder or pass the correct path with `--weights`.
-- **PowerShell activation blocked:** Use the process-scoped execution-policy command in the setup instructions; it does not change the machine-wide policy.
+### 4. Traffic Density vs Green Signal Time
 
-## Limitations and future improvements
+Visualizes the relationship between the vehicle-count indicator and average logged green signal duration.
 
-- Configure polygon/ROI-based lanes to match real road layouts.
-- Add object tracking so a vehicle is counted once as it moves through the scene.
-- Add pedestrian crossings, emergency-vehicle priority and safe all-red clearance intervals.
-- Evaluate detection and timing performance on diverse, labelled traffic datasets.
-- Add a dashboard and persistent analytics for monitoring multiple intersections.
+![Density vs Green Time](traffic_reports/density_vs_green_time.png)
 
-## Academic documentation
+**Generated reports:**
+- `traffic_analysis.csv`
+- `lane_traffic_density.png`
+- `green_signal_timing.png`
+- `signal_cycle_analysis.png`
+- `density_vs_green_time.png`
 
-- `PROJECT_REPORT.md` contains the problem statement, objectives, workflow, observed sample-run counts, testing scope, limitations and future scope.
-- `PRESENTATION_OUTLINE.md` provides a presentation structure. Fill in only verified student/institute details and measured results.
+## 📈 Sample Project Results
 
-## Run unit tests
+One sample run processed 377 video frames and reported:
 
-```powershell
+| Metric | Result |
+|---|---:|
+| Total Frames Processed | 377 |
+| Total Vehicle Detections | 41 |
+| Unique Tracked Vehicles | 8 |
+| Lane 1 Vehicles | 1 |
+| Lane 2 Vehicles | 5 |
+| Lane 3 Vehicles | 2 |
+| Lane 4 Vehicles | 0 |
+
+*Results depend on the input video, detection settings, and tracking performance.*
+
+## 🧠 Adaptive Signal Logic
+
+The system estimates traffic demand using a rolling history of vehicle detections and calculates green signal duration within configured limits.
+
+Default parameters:
+
+| Parameter | Value |
+|---|---:|
+| Minimum Green Time | 10 seconds |
+| Base Green Time | 20 seconds |
+| Maximum Green Time | 60 seconds |
+| Yellow Signal Duration | 3 seconds |
+| Traffic History Window | 30 frames |
+
+These values are configurable in `traffic_system.py`.
+
+## 🧪 Run Tests
+
+```bash
 python -m unittest discover -s tests -v
 ```
 
-## License
+## 🚀 Future Improvements
 
-See the included `LICENSE` file.
+- Road-specific lane detection and region-of-interest mapping.
+- Improved traffic density estimation.
+- Pedestrian crossing detection.
+- Emergency vehicle priority.
+- Web-based traffic monitoring dashboard.
+- Testing with larger and more diverse traffic datasets.
+
+## ⚠️ Limitations
+
+This project is an educational computer-vision prototype and is not certified for controlling real-world traffic signals.
+
+The current lane assignment divides video frames into equal vertical regions. Real-world deployment would require road-specific calibration, pedestrian and emergency handling, fail-safe hardware, and approval from relevant authorities.
+
+## 👨‍💻 Author
+
+**Md Masoom**
+
+GitHub: [mdmasoom12](https://github.com/mdmasoom12)
+
+## 📄 License
+
+This project is available under the license included in this repository.
